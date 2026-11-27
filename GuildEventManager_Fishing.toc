@@ -5,6 +5,7 @@
 ## Version: 0.2.0-dev
 ## Dependencies: GuildEventManager
 ## X-License: MIT
+## X-Curse-Project-ID: 1835209
 
 Locales.lua
 Fishing.lua
