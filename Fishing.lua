@@ -694,11 +694,28 @@ API.AddModule("fishing", {
 })
 
 -- /gem fishyells: what Riggle said (for the end call's wording)
-SLASH_GEMFISH1 = "/gemfish"
-SlashCmdList.GEMFISH = function()
+-- /gem debug fish (1.0; was /gemfish)
+local function fishYells()
   local s = store()
   print("|cffd4af37GEM Fishing|r: " .. #(s.yells or {}) .. " NPC lines")
   for _, y in ipairs(s.yells or {}) do print(API.FormatTime(y.at, "datetime") .. "  " .. tostring(y.npc) .. " (" .. tostring(y.chat) .. "): " .. tostring(y.text)) end
 end
+if API.AddDebugCommand then API.AddDebugCommand("fish", fishYells) end
 
 API.AddHelp("fishing", function() return L.FISH_HELP_T, L.FISH_HELP_X end)
+
+-- Demo for screenshots (/gem debug demo): a running guild tournament with scores
+API.On("DEMO_START", function(info)
+  local m, now, ev = info.members, info.now, info.store.events
+  local scores, sig = {}, {}
+  local catch = { 31, 27, 24, 19, 17, 15, 12, 9, 6, 4 }
+  for i, n in ipairs(catch) do
+    if m[i + 1] then
+      scores[m[i + 1]] = { v = n, at = now - (12 - i) * 60 }
+      sig[m[i + 1]] = { on = true, st = "in", t = now - 86400 }
+    end
+  end
+  ev.demoFish = { id = "demoFish", type = "fish_guild", name = L.FISH_T_GUILD, desc = "", leader = m[2], kind = "short",
+    start = now - 50 * 60, finish = now + 70 * 60, group = "none", status = "running", signups = sig, scores = scores,
+    set = { scoring = "speckled", gp1 = 50, gp2 = 30, gp3 = 15, winBonus = 25 }, upd = now, created = now - 2 * 86400, by = m[2] }
+end)
